@@ -1,0 +1,53 @@
+{% extends 'health_app/base.html' %}
+
+{% block content %}
+    <div class="card">
+        <h2>患者管理</h2>
+        <a href="{% url 'patient_add' %}" class="btn">添加患者</a>
+        <table>
+            <tr>
+                <th>姓名</th>
+                <th>性别</th>
+                <th>年龄</th>
+                <th>身份证号</th>
+                <th>联系电话</th>
+                <th>地址</th>
+                <th>操作</th>
+            </tr>
+            {% for patient in patients %}
+            <tr>
+                <td>{{ patient.name }}</td>
+                <td>{{ patient.gender }}</td>
+                <td>{{ patient.age }}</td>
+                <td>{{ patient.id_card }}</td>
+                <td>{{ patient.phone }}</td>
+                <td>{{ patient.address }}</td>
+                <td>
+                    <a href="{% url 'patient_edit' patient.id %}" class="btn">编辑</a>
+                    <a href="{% url 'patient_delete' patient.id %}" class="btn btn-danger" onclick="return confirm('确定要删除吗？');">删除</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        <!-- 分页控件 -->
+        {% if patients.has_other_pages %}
+        <div class="pagination">
+            {% if patients.has_previous %}
+                <a href="?page={{ patients.previous_page_number }}">上一页</a>
+            {% endif %}
+
+            {% for i in patients.paginator.page_range %}
+                {% if patients.number == i %}
+                    <span class="current">{{ i }}</span>
+                {% else %}
+                    <a href="?page={{ i }}">{{ i }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if patients.has_next %}
+                <a href="?page={{ patients.next_page_number }}">下一页</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}

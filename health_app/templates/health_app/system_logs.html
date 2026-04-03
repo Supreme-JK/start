@@ -1,0 +1,134 @@
+{% extends 'health_app/base.html' %}
+
+{% block content %}
+    <div class="card">
+        <h2>系统日志</h2>
+        <p style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 30px;">
+            查看系统操作日志
+        </p>
+
+        <!-- 日志筛选 -->
+        <div style="margin-bottom: 30px; background: #f8f9fa; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);">
+            <form method="GET" style="display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end;">
+                <div class="form-group" style="flex: 1; min-width: 200px;">
+                    <label for="search">搜索</label>
+                    <input type="text" id="search" name="search" placeholder="用户名、操作、IP地址">
+                </div>
+                <div class="form-group" style="flex: 1; min-width: 150px;">
+                    <label for="log_type">日志类型</label>
+                    <select id="log_type" name="log_type">
+                        <option value="">全部类型</option>
+                        <option value="login">登录</option>
+                        <option value="logout">登出</option>
+                        <option value="add">添加</option>
+                        <option value="edit">编辑</option>
+                        <option value="delete">删除</option>
+                        <option value="error">错误</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1; min-width: 150px;">
+                    <label for="date_from">开始日期</label>
+                    <input type="date" id="date_from" name="date_from">
+                </div>
+                <div class="form-group" style="flex: 1; min-width: 150px;">
+                    <label for="date_to">结束日期</label>
+                    <input type="date" id="date_to" name="date_to">
+                </div>
+                <div style="align-self: flex-end;">
+                    <button type="submit" class="btn"><i class="fas fa-search"></i> 搜索</button>
+                    <a href="{% url 'system_logs' %}" class="btn btn-secondary" style="margin-left: 10px;"><i class="fas fa-sync-alt"></i> 重置</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- 日志列表 -->
+        <div style="overflow-x: auto;">
+            <table>
+                <tr>
+                    <th>时间</th>
+                    <th>用户</th>
+                    <th>操作类型</th>
+                    <th>操作内容</th>
+                    <th>IP地址</th>
+                    <th>状态</th>
+                </tr>
+                <tr>
+                    <td>2026-03-25 10:15:30</td>
+                    <td>admin</td>
+                    <td><span style="color: #3498db;">登录</span></td>
+                    <td>用户登录系统</td>
+                    <td>192.168.1.100</td>
+                    <td><span style="color: #27ae60;">成功</span></td>
+                </tr>
+                <tr>
+                    <td>2026-03-25 10:10:22</td>
+                    <td>admin</td>
+                    <td><span style="color: #27ae60;">添加</span></td>
+                    <td>添加医生：张医生</td>
+                    <td>192.168.1.100</td>
+                    <td><span style="color: #27ae60;">成功</span></td>
+                </tr>
+                <tr>
+                    <td>2026-03-25 10:05:15</td>
+                    <td>admin</td>
+                    <td><span style="color: #f39c12;">编辑</span></td>
+                    <td>编辑患者：张三</td>
+                    <td>192.168.1.100</td>
+                    <td><span style="color: #27ae60;">成功</span></td>
+                </tr>
+                <tr>
+                    <td>2026-03-25 10:00:00</td>
+                    <td>system</td>
+                    <td><span style="color: #e74c3c;">错误</span></td>
+                    <td>数据库连接超时</td>
+                    <td>127.0.0.1</td>
+                    <td><span style="color: #e74c3c;">失败</span></td>
+                </tr>
+                <tr>
+                    <td>2026-03-24 16:30:45</td>
+                    <td>doctor1</td>
+                    <td><span style="color: #e74c3c;">删除</span></td>
+                    <td>删除健康记录：123</td>
+                    <td>192.168.1.101</td>
+                    <td><span style="color: #27ae60;">成功</span></td>
+                </tr>
+                <tr>
+                    <td>2026-03-24 15:20:18</td>
+                    <td>doctor1</td>
+                    <td><span style="color: #3498db;">登出</span></td>
+                    <td>用户退出系统</td>
+                    <td>192.168.1.101</td>
+                    <td><span style="color: #27ae60;">成功</span></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 日志统计 -->
+        <div style="margin-top: 40px; padding: 25px; background: #f8f9fa; border-radius: 12px;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-dark);">日志统计</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div style="text-align: center;">
+                    <p style="color: var(--text-secondary);">今日日志</p>
+                    <p style="font-size: 1.5rem; font-weight: 600;">24</p>
+                </div>
+                <div style="text-align: center;">
+                    <p style="color: var(--text-secondary);">本周日志</p>
+                    <p style="font-size: 1.5rem; font-weight: 600;">156</p>
+                </div>
+                <div style="text-align: center;">
+                    <p style="color: var(--text-secondary);">本月日志</p>
+                    <p style="font-size: 1.5rem; font-weight: 600;">689</p>
+                </div>
+                <div style="text-align: center;">
+                    <p style="color: var(--text-secondary);">错误日志</p>
+                    <p style="font-size: 1.5rem; font-weight: 600; color: #e74c3c;">3</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 导出日志 -->
+        <div style="margin-top: 30px;">
+            <a href="#" class="btn btn-secondary"><i class="fas fa-file-export"></i> 导出日志</a>
+        </div>
+    </div>
+{% endblock %}

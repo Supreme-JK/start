@@ -1,0 +1,55 @@
+{% extends 'health_app/base.html' %}
+
+{% block content %}
+    <div class="card">
+        <h2>健康记录管理</h2>
+        <a href="{% url 'record_add' %}" class="btn">添加健康记录</a>
+        <table>
+            <tr>
+                <th>患者姓名</th>
+                <th>慢病类型</th>
+                <th>诊断日期</th>
+                <th>血压</th>
+                <th>血糖</th>
+                <th>心率</th>
+                <th>症状</th>
+                <th>操作</th>
+            </tr>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.patient.name }}</td>
+                <td>{{ record.disease.name }}</td>
+                <td>{{ record.diagnosis_date }}</td>
+                <td>{{ record.blood_pressure }}</td>
+                <td>{{ record.blood_sugar }}</td>
+                <td>{{ record.heart_rate }}</td>
+                <td>{{ record.symptoms }}</td>
+                <td>
+                    <a href="{% url 'record_edit' record.id %}" class="btn">编辑</a>
+                    <a href="{% url 'record_delete' record.id %}" class="btn btn-danger" onclick="return confirm('确定要删除吗？');">删除</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        <!-- 分页控件 -->
+        {% if records.has_other_pages %}
+        <div class="pagination">
+            {% if records.has_previous %}
+                <a href="?page={{ records.previous_page_number }}">上一页</a>
+            {% endif %}
+
+            {% for i in records.paginator.page_range %}
+                {% if records.number == i %}
+                    <span class="current">{{ i }}</span>
+                {% else %}
+                    <a href="?page={{ i }}">{{ i }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if records.has_next %}
+                <a href="?page={{ records.next_page_number }}">下一页</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}

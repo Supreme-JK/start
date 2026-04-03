@@ -1,0 +1,38 @@
+{% extends 'health_app/base.html' %}
+
+{% block content %}
+    <div class="card">
+        <h2>编辑患者</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="name">姓名</label>
+                <input type="text" id="name" name="name" value="{{ patient.name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="gender">性别</label>
+                <select id="gender" name="gender" required>
+                    <option value="男" {% if patient.gender == '男' %}selected{% endif %}>男</option>
+                    <option value="女" {% if patient.gender == '女' %}selected{% endif %}>女</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="age">年龄</label>
+                <input type="number" id="age" name="age" value="{{ patient.age }}" required>
+            </div>
+            <div class="form-group">
+                <label for="id_card">身份证号</label>
+                <input type="text" id="id_card" name="id_card" value="{{ patient.id_card }}" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">联系电话</label>
+                <input type="text" id="phone" name="phone" value="{{ patient.phone }}" required>
+            </div>
+            <div class="form-group">
+                <label for="address">地址</label>
+                <input type="text" id="address" name="address" value="{{ patient.address }}" required>
+            </div>
+            <button type="submit" class="btn">保存</button>
+        </form>
+    </div>
+{% endblock %}

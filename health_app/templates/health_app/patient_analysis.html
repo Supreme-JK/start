@@ -1,0 +1,211 @@
+{% extends 'health_app/base.html' %}
+
+{% block content %}
+    <div class="card">
+        <h2>患者健康分析 - {{ patient.name }}</h2>
+        <p>分析日期：{{ report.analysis_date }}</p>
+        
+        <h3>基本统计</h3>
+        <div class="stats-grid">
+            {% if report.basic_stats.blood_pressure %}
+            <div class="stat-item">
+                <h4>血压</h4>
+                <p>平均收缩压：{{ report.basic_stats.blood_pressure.mean_systolic|floatformat:1 }}</p>
+                <p>平均舒张压：{{ report.basic_stats.blood_pressure.mean_diastolic|floatformat:1 }}</p>
+            </div>
+            {% endif %}
+            {% if report.basic_stats.blood_sugar %}
+            <div class="stat-item">
+                <h4>血糖</h4>
+                <p>平均值：{{ report.basic_stats.blood_sugar.mean|floatformat:1 }}</p>
+                <p>最大值：{{ report.basic_stats.blood_sugar.max|floatformat:1 }}</p>
+                <p>最小值：{{ report.basic_stats.blood_sugar.min|floatformat:1 }}</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <h3>异常检测</h3>
+        {% if report.anomalies %}
+            <div class="anomalies">
+                {% for anomaly in report.anomalies %}
+                <div class="anomaly-item">
+                    <p><strong>日期：</strong>{{ anomaly.date }}</p>
+                    <p><strong>类型：</strong>{{ anomaly.type }}</p>
+                    <p><strong>值：</strong>{{ anomaly.value }}</p>
+                    <p><strong>原因：</strong>{{ anomaly.reason }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>未检测到异常</p>
+        {% endif %}
+        
+        <h3>建议</h3>
+        <ul>
+            {% for recommendation in report.recommendations %}
+            <li>{{ recommendation }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    
+    <div class="card">
+        <h3>健康趋势</h3>
+        <div id="trend-chart" style="width: 100%; height: 400px;"></div>
+    </div>
+    <div class="card" style="margin-top: 30px;">
+        <h3>症状趋势</h3>
+        <div id="symptom-chart" style="width: 100%; height: 400px;"></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script>
+        // 获取患者数据
+        fetch('/api/patient/{{ patient.id }}/data/')
+            .then(response => response.json())
+            .then(data => {
+                // 初始化健康指标图表
+                const chart = echarts.init(document.getElementById('trend-chart'));
+                
+                const option = {
+                    title: {
+                        text: '健康指标趋势'
+                    },
+                    tooltip: {
+                        trigger: 'axis'
+                    },
+                    legend: {
+                        data: ['收缩压', '舒张压', '血糖']
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: data.dates
+                    },
+                    yAxis: {
+                        type: 'value'
+                    },
+                    series: [
+                        {
+                            name: '收缩压',
+                            type: 'line',
+                            data: data.blood_pressure.systolic
+                        },
+                        {
+                            name: '舒张压',
+                            type: 'line',
+                            data: data.blood_pressure.diastolic
+                        },
+                        {
+                            name: '血糖',
+                            type: 'line',
+                            data: data.blood_sugar
+                        }
+                    ]
+                };
+                
+                chart.setOption(option);
+                // 初始化症状趋势图表
+                const symptomChart = echarts.init(document.getElementById('symptom-chart'));
+
+                // 处理症状数据，统计每次记录的症状数量
+                const symptomCounts = data.symptoms.map(symptoms => {
+                    if (!symptoms) return 0;
+                    // 简单统计症状数量（按逗号分割）
+                    return symptoms.split(',').filter(s => s.trim()).length;
+                });
+
+                // 提取常见症状
+                const symptomKeywords = {};
+                data.symptoms.forEach(symptoms => {
+                    if (symptoms) {
+                        symptoms.split(',').forEach(symptom => {
+                            const key = symptom.trim();
+                            if (key) {
+                                symptomKeywords[key] = (symptomKeywords[key] || 0) + 1;
+                            }
+                        });
+                    }
+                });
+
+                // 排序并取前5个常见症状
+                const topSymptoms = Object.entries(symptomKeywords)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5);
+
+                const symptomOption = {
+                    title: {
+                        text: '症状趋势分析'
+                    },
+                    tooltip: {
+                        trigger: 'axis'
+                    },
+                    legend: {
+                        data: ['症状数量']
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: data.dates,
+                        axisLabel: {
+                            rotate: 45
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: '症状数量'
+                    },
+                    series: [
+                        {
+                            name: '症状数量',
+                            type: 'line',
+                            data: symptomCounts,
+                            itemStyle: {
+                                color: '#e74c3c'
+                            },
+                            lineStyle: {
+                                width: 2
+                            },
+                            markPoint: {
+                                data: [
+                                    { type: 'max', name: '最大值' },
+                                    { type: 'min', name: '最小值' }
+                                ]
+                            }
+                        }
+                    ]
+                };
+
+                symptomChart.setOption(symptomOption);
+
+                // 响应式调整
+                window.addEventListener('resize', function() {
+                    chart.resize();
+                    symptomChart.resize();
+                });
+            });
+    </script>
+    
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .stat-item {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .anomalies {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .anomaly-item {
+            background-color: white;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 3px;
+            border-left: 4px solid #ffc107;
+        }
+    </style>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'health_app/base.html' %}
+
+{% block content %}
+    <div class="card">
+        <h2>系统设置</h2>
+        <p style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 30px;">
+            配置系统参数和设置
+        </p>
+
+        <!-- 基本设置 -->
+        <div style="margin-bottom: 40px; padding: 20px; background: #f8f9fa; border-radius: 12px;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-dark); font-size: 1.3rem;">
+                <i class="fas fa-cog"></i> 基本设置
+            </h3>
+            <form method="post">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    <div class="form-group">
+                        <label for="system_name">系统名称</label>
+                        <input type="text" id="system_name" name="system_name" value="社区慢病数据管理系统" placeholder="请输入系统名称">
+                    </div>
+                    <div class="form-group">
+                        <label for="system_version">系统版本</label>
+                        <input type="text" id="system_version" name="system_version" value="1.0.0" placeholder="请输入系统版本">
+                    </div>
+                    <div class="form-group">
+                        <label for="admin_email">管理员邮箱</label>
+                        <input type="email" id="admin_email" name="admin_email" value="admin@example.com" placeholder="请输入管理员邮箱">
+                    </div>
+                    <div class="form-group">
+                        <label for="system_language">系统语言</label>
+                        <select id="system_language" name="system_language">
+                            <option value="zh-CN" selected>中文</option>
+                            <option value="en-US">英文</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn" style="margin-top: 20px;">
+                    <i class="fas fa-save"></i> 保存设置
+                </button>
+            </form>
+        </div>
+
+        <!-- 数据库设置 -->
+        <div style="margin-bottom: 40px; padding: 20px; background: #f8f9fa; border-radius: 12px;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-dark); font-size: 1.3rem;">
+                <i class="fas fa-database"></i> 数据库设置
+            </h3>
+            <div style="color: var(--text-secondary);">
+                <p><strong>数据库类型：</strong>MySQL</p>
+                <p><strong>连接状态：</strong><span style="color: #27ae60;">正常</span></p>
+                <p><strong>最后备份：</strong>2026-03-25 10:00:00</p>
+                <a href="{% url 'data_backup' %}" class="btn btn-secondary" style="margin-top: 20px;">
+                    <i class="fas fa-backup"></i> 备份数据库
+                </a>
+            </div>
+        </div>
+
+        <!-- 缓存设置 -->
+        <div style="margin-bottom: 40px; padding: 20px; background: #f8f9fa; border-radius: 12px;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-dark); font-size: 1.3rem;">
+                <i class="fas fa-memory"></i> 缓存设置
+            </h3>
+            <div style="color: var(--text-secondary);">
+                <p><strong>缓存类型：</strong>Redis</p>
+                <p><strong>连接状态：</strong><span style="color: #27ae60;">正常</span></p>
+                <p><strong>缓存大小：</strong>100MB</p>
+                <a href="#" class="btn btn-secondary" style="margin-top: 20px;">
+                    <i class="fas fa-broom"></i> 清除缓存
+                </a>
+            </div>
+        </div>
+
+        <!-- 安全设置 -->
+        <div style="padding: 20px; background: #f8f9fa; border-radius: 12px;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-dark); font-size: 1.3rem;">
+                <i class="fas fa-shield-alt"></i> 安全设置
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <div class="form-group">
+                    <label for="session_timeout">会话超时（分钟）</label>
+                    <input type="number" id="session_timeout" name="session_timeout" value="30" min="5" max="120">
+                </div>
+                <div class="form-group">
+                    <label for="password_strength">密码强度要求</label>
+                    <select id="password_strength" name="password_strength">
+                        <option value="low">低</option>
+                        <option value="medium" selected>中</option>
+                        <option value="high">高</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn" style="margin-top: 20px;">
+                <i class="fas fa-save"></i> 保存安全设置
+            </button>
+        </div>
+    </div>
+{% endblock %}

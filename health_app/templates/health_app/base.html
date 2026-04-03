@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社区慢病数据管理系统</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'health_app/styles.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- 装饰元素 -->
+    <div class="decoration flower-decoration"></div>
+    <div class="decoration geometric-decoration"></div>
+
+    <div class="header">
+        <h1>社区慢病数据管理系统</h1>
+        <p>专业的健康数据管理解决方案</p>
+    </div>
+
+    <div class="nav">
+        <div class="nav-container">
+            <ul class="nav-links">
+                <li><a href="{% url 'index' %}"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="{% url 'patient_list' %}"><i class="fas fa-user-friends"></i> 患者管理</a></li>
+                <li><a href="{% url 'record_list' %}"><i class="fas fa-file-medical"></i> 健康记录</a></li>
+                <li><a href="{% url 'doctor_list' %}"><i class="fas fa-user-md"></i> 医生管理</a></li>
+                <li><a href="{% url 'dashboard' %}"><i class="fas fa-chart-bar"></i> 数据可视化</a></li>
+                <li><a href="{% url 'export_data' %}"><i class="fas fa-file-export"></i> 导出数据</a></li>
+                <li><a href="{% url 'system_dashboard' %}"><i class="fas fa-cogs"></i> 系统管理</a></li>
+            </ul>
+            <div class="nav-right">
+                <a href="/admin/"><i class="fas fa-cog"></i> 后台管理</a>
+                <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> 退出</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="messages success">
+                    <i class="fas fa-check-circle"></i> {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}
+        {% endblock %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,116 @@
+{% extends 'health_app/base.html' %}
+
+{% block content %}
+    <div class="card">
+        <h2>用户管理</h2>
+        
+        <!-- 搜索和筛选表单 -->
+        <div style="margin-bottom: 30px; background: #f8f9fa; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);">
+            <form method="GET" style="display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end;">
+                <div class="form-group" style="flex: 1; min-width: 200px;">
+                    <label for="search">搜索</label>
+                    <input type="text" id="search" name="search" value="{{ search_query }}" placeholder="用户名、姓名、邮箱、电话">
+                </div>
+                <div class="form-group" style="flex: 1; min-width: 150px;">
+                    <label for="role">角色</label>
+                    <select id="role" name="role">
+                        <option value="">全部角色</option>
+                        {% for role_value, role_name in roles %}
+                        <option value="{{ role_value }}" {% if role_filter == role_value %}selected{% endif %}>{{ role_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="align-self: flex-end;">
+                    <button type="submit" class="btn"><i class="fas fa-search"></i> 搜索</button>
+                    <a href="{% url 'user_management' %}" class="btn btn-secondary" style="margin-left: 10px;"><i class="fas fa-sync-alt"></i> 重置</a>
+                </div>
+            </form>
+        </div>
+        
+        <!-- 添加用户按钮 -->
+        <div style="margin-bottom: 20px;">
+            <a href="{% url 'user_add' %}" class="btn"><i class="fas fa-plus"></i> 添加用户</a>
+        </div>
+        
+        <!-- 用户列表表格 -->
+        <div style="overflow-x: auto;">
+            <table>
+                <tr>
+                    <th>序号</th>
+                    <th>用户名</th>
+                    <th>姓名</th>
+                    <th>角色</th>
+                    <th>部门</th>
+                    <th>邮箱</th>
+                    <th>联系电话</th>
+                    <th>注册时间</th>
+                    <th>操作</th>
+                </tr>
+                {% for user in page_obj %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.first_name }} {{ user.last_name }}</td>
+                    <td>
+                        {% if user.role == 'admin' %}
+                        <span style="color: #e74c3c; font-weight: 500;">{{ user.get_role_display }}</span>
+                        {% elif user.role == 'doctor' %}
+                        <span style="color: #3498db; font-weight: 500;">{{ user.get_role_display }}</span>
+                        {% elif user.role == 'nurse' %}
+                        <span style="color: #27ae60; font-weight: 500;">{{ user.get_role_display }}</span>
+                        {% else %}
+                        <span style="color: #f39c12; font-weight: 500;">{{ user.get_role_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.department|default:"-" }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.phone|default:"-" }}</td>
+                    <td>{{ user.date_joined|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <a href="{% url 'user_edit' user.id %}" class="btn btn-secondary" style="margin-right: 10px;">
+                            <i class="fas fa-edit"></i> 编辑
+                        </a>
+                        <a href="{% url 'user_delete' user.id %}" class="btn btn-danger" onclick="return confirm('确定要删除吗？');">
+                            <i class="fas fa-trash-alt"></i> 删除
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 40px; color: #7f8c8d;">
+                        <i class="fas fa-search"></i> 未找到符合条件的用户
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        
+        <!-- 分页控件 -->
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1&search={{ search_query }}&role={{ role_filter }}">首页</a>
+                <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&role={{ role_filter }}">上一页</a>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="current">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}&search={{ search_query }}&role={{ role_filter }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&role={{ role_filter }}">下一页</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}&search={{ search_query }}&role={{ role_filter }}">末页</a>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- 统计信息 -->
+        <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 12px; font-size: 14px; color: #7f8c8d;">
+            共 <strong>{{ page_obj.paginator.count }}</strong> 个用户，当前显示第 <strong>{{ page_obj.number }}</strong> 页，共 <strong>{{ page_obj.paginator.num_pages }}</strong> 页
+        </div>
+    </div>
+{% endblock %}

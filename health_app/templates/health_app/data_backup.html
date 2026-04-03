@@ -1,0 +1,100 @@
+{% extends 'health_app/base.html' %}
+
+{% block content %}
+    <div class="card">
+        <h2>数据备份</h2>
+        <p style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 30px;">
+            备份和恢复系统数据
+        </p>
+
+        <!-- 备份操作 -->
+        <div style="margin-bottom: 40px; padding: 30px; background: #f8f9fa; border-radius: 12px; text-align: center;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-dark);">创建备份</h3>
+            <p style="margin-bottom: 30px; color: var(--text-secondary);">
+                点击下方按钮创建系统数据的完整备份
+            </p>
+            <button type="button" class="btn" style="font-size: 1.2rem; padding: 18px 40px;">
+                <i class="fas fa-database"></i> 创建备份
+            </button>
+            <p style="margin-top: 20px; font-size: 0.9rem; color: #e74c3c;">
+                备份过程可能需要几分钟时间，请耐心等待
+            </p>
+        </div>
+
+        <!-- 备份历史 -->
+        <div style="margin-bottom: 40px;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-dark);">备份历史</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <tr>
+                        <th>备份时间</th>
+                        <th>备份文件</th>
+                        <th>文件大小</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                    <tr>
+                        <td>2026-03-25 10:00:00</td>
+                        <td>backup_20260325_100000.sql</td>
+                        <td>15.2 MB</td>
+                        <td><span style="color: #27ae60;">成功</span></td>
+                        <td>
+                            <a href="#" class="btn btn-secondary" style="margin-right: 10px;">
+                                <i class="fas fa-download"></i> 下载
+                            </a>
+                            <a href="#" class="btn btn-danger" onclick="return confirm('确定要删除吗？');">
+                                <i class="fas fa-trash-alt"></i> 删除
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2026-03-24 10:00:00</td>
+                        <td>backup_20260324_100000.sql</td>
+                        <td>14.8 MB</td>
+                        <td><span style="color: #27ae60;">成功</span></td>
+                        <td>
+                            <a href="#" class="btn btn-secondary" style="margin-right: 10px;">
+                                <i class="fas fa-download"></i> 下载
+                            </a>
+                            <a href="#" class="btn btn-danger" onclick="return confirm('确定要删除吗？');">
+                                <i class="fas fa-trash-alt"></i> 删除
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2026-03-23 10:00:00</td>
+                        <td>backup_20260323_100000.sql</td>
+                        <td>14.5 MB</td>
+                        <td><span style="color: #27ae60;">成功</span></td>
+                        <td>
+                            <a href="#" class="btn btn-secondary" style="margin-right: 10px;">
+                                <i class="fas fa-download"></i> 下载
+                            </a>
+                            <a href="#" class="btn btn-danger" onclick="return confirm('确定要删除吗？');">
+                                <i class="fas fa-trash-alt"></i> 删除
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- 恢复数据 -->
+        <div style="padding: 30px; background: #f8f9fa; border-radius: 12px;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-dark);">恢复数据</h3>
+            <p style="margin-bottom: 30px; color: #e74c3c;">
+                <i class="fas fa-exclamation-triangle"></i> 恢复数据会覆盖当前系统数据，请谨慎操作！
+            </p>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="backup_file">选择备份文件</label>
+                    <input type="file" id="backup_file" name="backup_file" accept=".sql">
+                </div>
+                <button type="submit" class="btn btn-danger" style="margin-top: 20px;">
+                    <i class="fas fa-undo"></i> 恢复数据
+                </button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

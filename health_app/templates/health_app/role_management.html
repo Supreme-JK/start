@@ -1,0 +1,66 @@
+{% extends 'health_app/base.html' %}
+
+{% block content %}
+    <div class="card">
+        <h2>角色权限管理</h2>
+        <p style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 30px;">
+            管理系统角色和权限配置
+        </p>
+
+        <!-- 角色列表 -->
+        <div style="margin-bottom: 40px;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-dark);">角色列表</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <tr>
+                        <th>角色名称</th>
+                        <th>权限数量</th>
+                        <th>操作</th>
+                    </tr>
+                    {% for group in groups %}
+                    <tr>
+                        <td>{{ group.name }}</td>
+                        <td>{{ group.permissions.count }}</td>
+                        <td>
+                            <a href="#" class="btn btn-secondary" style="margin-right: 10px;">
+                                <i class="fas fa-edit"></i> 编辑
+                            </a>
+                            <a href="#" class="btn btn-danger" onclick="return confirm('确定要删除吗？');">
+                                <i class="fas fa-trash-alt"></i> 删除
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; padding: 40px; color: #7f8c8d;">
+                            <i class="fas fa-search"></i> 暂无角色
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+
+        <!-- 权限列表 -->
+        <div>
+            <h3 style="margin-bottom: 20px; color: var(--primary-dark);">权限列表</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+                {% for permission in permissions %}
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);">
+                    <h4 style="margin-bottom: 10px; color: var(--primary-dark);">{{ permission.name }}</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">{{ permission.content_type.app_label }}.{{ permission.codename }}</p>
+                </div>
+                {% empty %}
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #7f8c8d;">
+                    <i class="fas fa-search"></i> 暂无权限
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 添加角色按钮 -->
+        <div style="margin-top: 30px;">
+            <a href="#" class="btn"><i class="fas fa-plus"></i> 添加角色</a>
+        </div>
+    </div>
+{% endblock %}
